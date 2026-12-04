@@ -4,6 +4,8 @@ const AppError = require("../utils/AppErrors")
 const product = require("../models/productSchema");
 const Cart = require("../models/cartSchema");
 const Users = require("../models/authentcationSchema");
+const Shipping = require("../models/shippingSchema");
+
 const stripe = require("stripe")(process.env.SECRET_KEY);
 
 
@@ -12,11 +14,13 @@ const stripe = require("stripe")(process.env.SECRET_KEY);
 // @access private => user
 exports.createOrder = asyncHandler( async (req, res, next)=> {
     // get cart depended on cart id
-    const {id} = req.params;
+    const {cartId} = req.params;
     
-const cart = await Cart.findById(id);
+const cart = await Cart.findById(cartId);
+
+console.log(cart)
 if(!cart)return next(new AppError("there is no cart with this id", 404));
-const order = await Order.findOne({user: req.user})
+const order = await Order.findOne({user: req.user.id});
 // check if there is a discount or not
 let totalPriceOrders = 0;
 if(cart.totalPriceAfterDiscount > 0){
@@ -24,18 +28,23 @@ if(cart.totalPriceAfterDiscount > 0){
 } else {
     totalPriceOrders = cart.cartTotalPrice;
 };
-totalPriceOrders = totalPriceOrders + order.taxPrice + order.shippingPrice
 
+// get shipping cost by governorate
+const shipping = await Shipping.findOne({governorate: req.body.shippingAddress.city, isActive: true});
+
+if(!shipping) return next(new AppError("there is no shipping cost for this governorate", 404));
+const shippingPrice = shipping.shippingCost;
+
+ totalPriceOrders = totalPriceOrders + shippingPrice;
 // create order depend on cart
     await Order.create({
-    user: req.user,
+    user: req.user.id,
     cartItems: cart.cartItems,
-    shippingAddress: req.body?.shippingAddress, 
-    totalOrderPrice: totalPriceOrders,
+    shippingAddress: req.body.shippingAddress, 
+    shippingPrice: shippingPrice,
+    totalOrderPrice : totalPriceOrders,
     
 })
-
-
 
 // after create order decrement product quantity and increment solid quantity
 if(order){
@@ -46,7 +55,7 @@ if(order){
                 update: {
                     $inc: {
                         quantity: -item.quantity, sold: +item.quantity,
-                    }
+                    }  
                 }
             }
         }
@@ -54,7 +63,7 @@ if(order){
     await product.bulkWrite(pulWriteOption, {})
 
     //clear cart
-    await Cart.findByIdAndDelete(id);
+    await Cart.findByIdAndDelete(cartId);
 }
 
 res.status(201).json({
@@ -68,7 +77,7 @@ res.status(201).json({
 // @access private => user-admin-manager
 exports.getAllOrders = asyncHandler( async (req, res, next)=>{
     
-    const user = await Users.findById(req.user._id);
+    const user = await Users.findById(req.user.id);
     if(user.role === "admin"|| user.role === "manager"){
         const orders = await Order.find();
        
@@ -80,7 +89,7 @@ exports.getAllOrders = asyncHandler( async (req, res, next)=>{
         })
      } else {
         
-        const userOrders = await Order.find({user: req.user});
+        const userOrders = await Order.find({user: req.user.id});
         if(userOrders.length === 0) return next(new AppError("there is no orders for this user", 404));
         res.status(200).json({
             status: "success",
@@ -95,7 +104,7 @@ exports.getAllOrders = asyncHandler( async (req, res, next)=>{
 // @access private => user-admin-manager
 exports.getSpecificOrder = asyncHandler( async (req, res, next)=> {
     const {id} = req.params;
-    const user = await Users.findById(req.user);
+    const user = await Users.findById(req.user.id);
     if(user.role === "admin"|| user.role === "manager"){
         const order = await Order.findById(id)
         if(!order) return next(new AppError("there is no order with this id", 404));
@@ -104,7 +113,7 @@ exports.getSpecificOrder = asyncHandler( async (req, res, next)=> {
             data: order,
         })
     } else{
-        const order = await Order.findOne({_id: id, user: req.user._id})
+        const order = await Order.findOne({_id: id, user: req.user.id})
         if(!order) return next(new AppError("there is no order with this id for this user", 404));
         res.status(200).json({
             status: "success",
@@ -156,6 +165,7 @@ exports.addTaxAndShippingPrice = asyncHandler( async (req, res, next)=> {
     order.totalOrderPrice = order.totalOrderPrice + taxPrice + shippingPrice
     await order.save();
     res.status(200).json({
+        status: "success",
         data: order,
     });
 });
@@ -165,11 +175,26 @@ exports.addTaxAndShippingPrice = asyncHandler( async (req, res, next)=> {
 // @access private => admin-manager
 
 exports.checkOutSession  = asyncHandler( async (req, res, next)=> {
-console.log("create session")
-    const order = await Order.findOne({_id: req.params.id, user: req.user}).populate("user", "first_name")
-    if(!order) return next(new AppError("there is no order with this id", 404))
-        let totalPriceOrders = 0
-    totalPriceOrders = order.totalOrderPrice
+    const {shippingAddress} = req.body;
+    if(!shippingAddress) return next(new AppError("shipping address is required", 400));
+
+    const cart = await Cart.findOne({_id: req.params.id, user: req.user.id})
+    if(!cart) return next(new AppError("there is no cart with this id", 404))
+     let totalPriceOrders = 0;
+if(cart.totalPriceAfterDiscount > 0){
+    totalPriceOrders = cart.totalPriceAfterDiscount;
+} else {
+    totalPriceOrders = cart.cartTotalPrice;
+};
+
+// get shipping cost by governorate
+const shipping = await Shipping.findOne({governorate: shippingAddress.city, isActive: true});
+
+if(!shipping) return next(new AppError("there is no shipping cost for this governorate", 404));
+const shippingPrice = shipping.shippingCost;
+totalPriceOrders= totalPriceOrders + shippingPrice;
+
+
    // create checkout session to send data for stripe
  const session = await stripe.checkout.sessions.create({
   
@@ -186,10 +211,11 @@ console.log("create session")
                 },
             ],
             mode: "payment",
-        success_url: `${req.protocol}://${req.get("host")}/payment-success`,
-        cancel_url: `${req.protocol}://${req.get("host")}/orders`,
-
-        metadata: order.shippingAddress,
+        success_url: `${req.protocol}://${req.get("host")}/order`,
+        cancel_url: `${req.protocol}://${req.get("host")}/cart`,
+        client_reference_id: req.params.id,
+        customer_email:req.user.email,
+        metadata: shippingAddress,
  })
 
  res.status(200).json({status: "success", data:session})

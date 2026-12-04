@@ -11,6 +11,7 @@ exports.jwtToken = async (req, res, next) => {
 
   // extract token from header
   const token = authHeader.split(" ")[1];
+  
 
   // check if headers access token match access token or not
   try {
@@ -31,7 +32,7 @@ exports.jwtToken = async (req, res, next) => {
         );
     }
 
-    req.user = decoded.userInfo.id;
+    req.user = decoded.userInfo;
     
     next();
   } catch (err) {

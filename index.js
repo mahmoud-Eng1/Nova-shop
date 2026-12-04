@@ -1,11 +1,8 @@
-/* eslint-disable node/no-extraneous-require */
-/* eslint-disable import/extensions */
-/* eslint-disable import/order */
-/* eslint-disable import/no-extraneous-dependencies */
+
 
 require("dotenv").config();
 const express = require("express");
-require("morgan");
+
 
 
 const connectDB = require("./config/db");
@@ -24,17 +21,22 @@ const addressesRouter = require("./routes/addressesRouter.js");
 const couponRouter = require("./routes/couponRouter.js");
 const cartRouter = require("./routes/cartRouter.js");
 const orderRouter = require("./routes/orderRouter.js");
+ const shippingRouter = require("./routes/shippingRouter.js");
+ const {webhookCheckout} = require("./controllers/webhookController")
 const mongoose = require('mongoose'); 
 const rateLimit = require("express-rate-limit")
 const qs = require('qs');
  const compression = require('compression')
 const cors = require("cors");
 const morgan = require("morgan");
-const mongoSanitize = require('express-mongo-sanitize');
-const xss = require('xss-clean')
+
+const port = process.env.PORT || 5000;
 
 const app = express();
-const port = process.env.PORT || 5000;
+
+app.post('/webhook-session', express.raw({type: 'application/json'}), webhookCheckout)
+
+app.use(compression())
 
 app.set("trust proxy", 1);
 
@@ -43,14 +45,12 @@ app.set("trust proxy", 1);
 app.use("/files", express.static(path.join(__dirname, "uploads")));
 app.use(cors(corsOptions));
 // Compress all HTTP responses to reduce payload size and improve performance
- app.use(compression())
 app.use(express.json({limit: "20kb"}));
 app.use(express.urlencoded({ extended: true, limit: "20kb"}));
 
 
 
-// make sure this comes before any routes
-// app.use(xss())
+
 // to prevent injection query
 app.set('query parser', (str) => {
   return qs.parse(str, {
@@ -84,6 +84,7 @@ app.use("/api/v1/addresses", addressesRouter);
 app.use("/api/v1/coupon", couponRouter);
 app.use("/api/v1/cart", cartRouter);
 app.use("/api/v1/orders", orderRouter);
+app.use("/api/v1/shipping", shippingRouter);
 app.use("/api/v1/auth", authentcation, users);
 
 app.all(/.*/, (req, res) => {

@@ -1,5 +1,5 @@
 const express = require("express");
-const { createBrand, getAllBrands, getSingleBrand, updateBrand, deletBrand } = require("../controllars/brandesController");
+const { createBrand, getAllBrands, getSingleBrand, updateBrand, deletBrand } = require("../controllers/brandesController");
 const allowedto = require("../middlewares/allowedTo")
 const {jwtToken} =require("../middlewares/verifyToken")
 const router = express.Router();

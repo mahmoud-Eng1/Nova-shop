@@ -3,7 +3,7 @@ const { createCategory,
     getAllCategories,
     getSingleCategores,
     updateCategory,
-    deletCategory, } = require("../controllars/categoriesController");
+    deletCategory, } = require("../controllers/categoriesController");
     const {jwtToken} =require("../middlewares/verifyToken")
 const subCategoryRouter = require("./subCategoryRouter")
 const allowedto = require("../middlewares/allowedTo")

@@ -1,5 +1,5 @@
 const express = require("express");
-const {createReview, getAllReviews, getProductReviews, updateReview, deleteReview} = require("../controllars/reviewsController");
+const {createReview, getAllReviews, getProductReviews, updateReview, deleteReview} = require("../controllers/reviewsController");
 const {jwtToken} = require("../middlewares/verifyToken");
 const allowedto = require("../middlewares/allowedTo");
 const {validateReviewJoi} = require("../middlewares/joiMiddleware.js")

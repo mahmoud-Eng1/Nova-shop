@@ -36,10 +36,10 @@ exports.register = asyncHandler( async (req, res, next)=> {
 createUser.password = undefined
 
 // access token
-const accessToken = createToken(createUser, process.env.ACCESS_TOKEN_SECRET, "15m")
+const accessToken = createToken({userInfo: {id:createUser._id, role: createUser.role}} , process.env.ACCESS_TOKEN_SECRET, "7d")
 
     //refresh token 
-    const refreshToken = createToken(createUser, process.env.REFRESH_TOKEN_SECRET, "7d")
+    const refreshToken = createToken({userInfo: {id:createUser._id, role: createUser.role}} , process.env.REFRESH_TOKEN_SECRET, "7d")
 
     res.cookie("jwt", refreshToken, {
         httpOnly: true,
@@ -63,10 +63,10 @@ exports.login =asyncHandler( async (req, res, next)=> {
  if(!checkUser) return next( new AppError("Invalid credentials",401))
 user.password = undefined
     // access token
-    const accessToken = createToken(user, process.env.ACCESS_TOKEN_SECRET, "7d")
+    const accessToken = createToken({userInfo: {id:user._id, role: user.role}} , process.env.ACCESS_TOKEN_SECRET, "7d")
 
-        // refresh token
-        const refreshToken = createToken(user, process.env.REFRESH_TOKEN_SECRET, "7d")
+    // refresh token
+    const refreshToken = createToken({userInfo: {id:user._id, role: user.role, email: user.email}} , process.env.REFRESH_TOKEN_SECRET, "7d")
 
     res.cookie("jwt", refreshToken ,{
         httpOnly: true,

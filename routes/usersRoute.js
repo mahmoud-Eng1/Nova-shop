@@ -5,7 +5,7 @@ const {getAllUsers,
   updateUser, 
   deleteUser, 
   updatePassword, 
-  addAdmin} = require("../controllars/usersControllar");
+  addAdmin} = require("../controllers/usersController");
   const {verifyAdmin} = require("../middlewares/verifyAdmin")
   const {jwtToken} = require("../middlewares/verifyToken")
 const multer = require("multer")

@@ -4,7 +4,7 @@ const AppError = require("../utils/AppErrors.js")
 
 const allowedto = (...roles)=> {
     return async (req, res, next)=> {
-        const user = await Users.findById(req.user)
+        const user = await Users.findById(req.user.id)
         if(!user) return next(new AppError("user not found", 404));
        
         if(!roles.includes(user.role)){

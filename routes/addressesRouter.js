@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const {createAddresses, deleteAddress, getAllAddresses} = require("../controllars/addressesController");
+const {createAddresses, deleteAddress, getAllAddresses} = require("../controllers/addressesController");
 const allowedto = require("../middlewares/allowedTo")
 const {jwtToken} =require("../middlewares/verifyToken")
 router.use(jwtToken, allowedto("user"))

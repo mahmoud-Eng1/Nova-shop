@@ -7,7 +7,7 @@ const Users = require("../models/authentcationSchema");
 // @access private => user
 exports.createAddresses =asyncHandler( async (req, res, next)=> {
     
-    const user = await Users.findByIdAndUpdate({_id: req.user._id},{
+    const user = await Users.findByIdAndUpdate({_id: req.user.id},{
 $addToSet: {addresses: req.body}
     },{new: true})
 
@@ -20,7 +20,7 @@ $addToSet: {addresses: req.body}
 // @route get /addresses/:id
 // @access private => user
 exports.deleteAddress = asyncHandler( async (req, res, next)=> {
-    const user = await Users.findByIdAndUpdate({_id: req.user._id},{
+    const user = await Users.findByIdAndUpdate({_id: req.user.id},{
 $pull: {addresses: {_id:req.params.id}}
     },{new: true})
     res.status(200).json({status: "seccessfull",
@@ -31,7 +31,7 @@ $pull: {addresses: {_id:req.params.id}}
 // @route get /addresses
 // @access private => user
 exports.getAllAddresses = asyncHandler( async (req, res, next)=>{
-    const user = await Users.findById(req.user._id).populate("addresses");
+    const user = await Users.findById(req.user.id).populate("addresses");
     
     res.status(200).json({result: user.addresses.length , data: user.addresses})
 })

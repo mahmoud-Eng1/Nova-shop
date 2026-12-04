@@ -1,5 +1,5 @@
 const express = require("express");
-const {addToCart, getCart, deleteCartTtem, deleteProductsOFCart, applyCoupon} = require("../controllars/cartController");
+const {addToCart, getCart, deleteCartTtem, deleteProductsOFCart, applyCoupon} = require("../controllers/cartController");
 const allowedto = require("../middlewares/allowedTo")
 const {jwtToken} =require("../middlewares/verifyToken")
 const router = express.Router();

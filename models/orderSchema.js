@@ -20,19 +20,16 @@ const orderSchma = new mongoose.Schema({
             price: Number,
         },
     ],
-    taxPrice: {
-        type: Number,
-        default: 0,
-    },
+   
     shippingPrice: {
         type: Number,
         default: 0,
     },
     shippingAddress: {
-        details: String,
-        phone: String,
-        city: String,
-        postalCode: String,
+        details: {type: String, required: true},
+        phone: {type: String, required: true},
+        city: {type: String, required: true},
+        street: {type: String, required: true},
     },
     totalOrderPrice: {
         type: Number,

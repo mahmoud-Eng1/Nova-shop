@@ -5,7 +5,7 @@ const {
   getSingleProduct,
   uPdateProduct,
   deletProduct,
-} = require("../controllars/productController");
+} = require("../controllers/productController");
 const { productValidation } = require("../validationJoi/joiSchemaValidtor");
 const {
   checkSubCategoriesBelongToCategory,

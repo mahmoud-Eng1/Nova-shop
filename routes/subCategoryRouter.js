@@ -6,7 +6,7 @@ const {
      updateSubCategory,
      deletSubCategory,
     
-    } = require("../controllars/subCategortController")
+    } = require("../controllers/subCategortController")
     const {jwtToken} = require("../middlewares/verifyToken");
 const allowedto = require("../middlewares/allowedTo");
 const {validationSubcategory} = require("../middlewares/joiMiddleware.js")
